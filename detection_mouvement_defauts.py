@@ -397,8 +397,10 @@ def detect_lines_hough(img, canny_lo=50, canny_hi=150, min_len=40, max_gap=8):
     edges = cv2.Canny(g, canny_lo, canny_hi)
     lines = cv2.HoughLinesP(edges, 1, np.pi / 180, threshold=40,
                             minLineLength=min_len, maxLineGap=max_gap)
-    return edges, [] if lines is None else [tuple(map(int, l[0])) for l in lines]
-
+    if lines is None:
+        return edges, []
+    # OpenCV 4 renvoie (N,1,4), OpenCV 5 renvoie (N,4) : on normalise en (N,4)
+    return edges, [tuple(int(v) for v in seg) for seg in np.asarray(lines).reshape(-1, 4)]
 
 def characterize(mask: np.ndarray, img: np.ndarray, min_area: int = 15):
     """Extrait les descripteurs de chaque défaut et lui attribue un type par règles.
